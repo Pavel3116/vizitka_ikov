@@ -1,0 +1,434 @@
+/* =========================================================
+   Слой движения сайта «Гранит»
+   Принцип: движение как оттиск печати — уверенно, один раз и без суеты;
+   элементы проявляются, будто их прижали к бумаге.
+
+   Все скрывающие состояния работают только при классе html.motion,
+   который ставит inline-скрипт в <head>. Нет JS → нет класса → контент виден.
+   html.motion-reduce — пользователь просил уменьшить движение:
+   остаются только мягкие проявления прозрачностью.
+   ========================================================= */
+
+/* ---------- 1. Токены движения ---------- */
+:root {
+  /* длительности */
+  --m-fast: 180ms;      /* наведение, фокус, мелкие отклики */
+  --m-base: 450ms;      /* обычные переходы и проявления */
+  --m-slow: 900ms;      /* раскрытие изображений, заголовки */
+  --m-xslow: 1200ms;    /* заставка-печать */
+
+  /* кривые */
+  --m-ease-out: cubic-bezier(.16, 1, .3, 1);        /* вход: быстрое начало, долгое замедление */
+  --m-ease-in-out: cubic-bezier(.65, 0, .35, 1);    /* уход и «занавес» */
+  --m-ease-spring: cubic-bezier(.34, 1.56, .64, 1); /* только акценты: печать, магнит */
+
+  /* каскад и смещения */
+  --m-stagger: 80ms;
+  --m-shift: 24px;
+  --m-shift-lg: 48px;
+  --m-scale-from: 1.08;
+}
+
+/* ---------- 2. Заставка-печать (signature) ---------- */
+.intro { display: none; }
+
+.motion:not(.motion-reduce):not(.motion-no-intro) .intro {
+  position: fixed; inset: 0; z-index: 200;
+  display: grid; place-items: center;
+  background: var(--c-bg);
+  clip-path: inset(0 0 0 0);
+  transition: clip-path var(--m-slow) var(--m-ease-in-out);
+}
+.intro-seal { width: 120px; height: 120px; }
+.seal-ring,
+.seal-letter {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: seal-draw var(--m-xslow) var(--m-ease-out) forwards;
+}
+.seal-ring--inner { animation-delay: 150ms; }
+.seal-letter { animation-delay: 350ms; animation-duration: var(--m-slow); }
+.seal-letter--2 { animation-delay: 480ms; }
+.motion .intro-seal { animation: seal-press var(--m-base) var(--m-ease-spring) 1.15s both; }
+
+@keyframes seal-draw { to { stroke-dashoffset: 0; } }
+@keyframes seal-press {
+  0%   { transform: scale(1); }
+  45%  { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+
+/* занавес поднимается */
+.motion.intro-out:not(.motion-reduce):not(.motion-no-intro) .intro { clip-path: inset(0 0 100% 0); pointer-events: none; }
+.motion.intro-gone:not(.motion-reduce):not(.motion-no-intro) .intro { display: none; }
+
+/* ---------- 3. Вход первого экрана (после заставки) ---------- */
+.motion:not(.motion-reduce) .site-header,
+.motion:not(.motion-reduce) .study-note {
+  transform: translateY(-100%);
+  opacity: 0;
+  transition: transform var(--m-slow) var(--m-ease-out), opacity var(--m-base) var(--m-ease-out);
+}
+.motion:not(.motion-reduce) .hero .line-inner {
+  transform: translateY(105%);
+  transition: transform var(--m-slow) var(--m-ease-out);
+  transition-delay: calc(200ms + var(--i, 0) * var(--m-stagger) * 1.5);
+}
+.motion:not(.motion-reduce) .hero .eyebrow,
+.motion:not(.motion-reduce) .hero-lead,
+.motion:not(.motion-reduce) .hero-facts,
+.motion:not(.motion-reduce) .hero .button {
+  opacity: 0;
+  transform: translateY(var(--m-shift));
+  transition: opacity var(--m-slow) var(--m-ease-out), transform var(--m-slow) var(--m-ease-out);
+}
+.motion:not(.motion-reduce) .hero .eyebrow { transition-delay: 100ms; }
+.motion:not(.motion-reduce) .hero-lead { transition-delay: 450ms; }
+.motion:not(.motion-reduce) .hero-facts { transition-delay: 530ms; }
+.motion:not(.motion-reduce) .hero .button { transition-delay: 610ms; }
+.motion:not(.motion-reduce) .hero-watermark {
+  opacity: 0;
+  scale: .9;
+  rotate: -12deg;
+  transition: opacity var(--m-xslow) var(--m-ease-out) 300ms, scale var(--m-xslow) var(--m-ease-out) 300ms, rotate 1.6s var(--m-ease-out) 300ms;
+}
+
+.motion.intro-done .site-header,
+.motion.intro-done .study-note,
+.motion.intro-done .hero .line-inner,
+.motion.intro-done .hero .eyebrow,
+.motion.intro-done .hero-lead,
+.motion.intro-done .hero-facts,
+.motion.intro-done .hero .button { opacity: 1; transform: none; }
+.motion.intro-done .hero-watermark { opacity: .07; scale: 1; rotate: 0deg; }
+
+/* параллакс: JS пишет --py, сдвиг через отдельное свойство translate */
+.hero-watermark { translate: 0 var(--py, 0px); }
+
+/* ---------- 4. Появление при прокрутке ---------- */
+/* fade + сдвиг */
+.motion [data-m="fade"] {
+  opacity: 0;
+  transform: translateY(var(--m-shift));
+  transition: opacity var(--m-slow) var(--m-ease-out), transform var(--m-slow) var(--m-ease-out);
+  transition-delay: calc(var(--i, 0) * var(--m-stagger));
+}
+/* заголовки: слова выезжают из-под маски */
+.motion [data-m="words"] .w { display: inline-block; overflow: hidden; vertical-align: top; padding-bottom: .14em; margin-bottom: -.14em; }
+.motion [data-m="words"] .wi {
+  display: inline-block;
+  transform: translateY(105%);
+  transition: transform var(--m-slow) var(--m-ease-out);
+  transition-delay: calc(var(--i, 0) * var(--m-stagger));
+}
+/* изображения: раскрытие шторкой снизу вверх и мягкий отъезд зума */
+.motion [data-m="clip"] {
+  clip-path: inset(100% 0 0 0);
+  transition: clip-path var(--m-xslow) var(--m-ease-in-out);
+  transition-delay: calc(var(--i, 0) * var(--m-stagger));
+}
+.motion [data-m="clip"] img {
+  scale: var(--m-scale-from);
+  transition: scale 1.6s var(--m-ease-out);
+  transition-delay: calc(var(--i, 0) * var(--m-stagger));
+}
+/* латунная линия у надзаголовка */
+.motion .eyebrow::after { transform: scaleX(0); transition: transform var(--m-slow) var(--m-ease-out) 200ms; }
+
+/* состояние «на экране» */
+.motion .is-in[data-m="fade"],
+.motion .is-in .wi,
+.motion .is-in.eyebrow::after { opacity: 1; transform: none; }
+.motion .is-in[data-m="clip"] { clip-path: inset(0 0 0 0); }
+.motion .is-in[data-m="clip"] img { scale: 1; }
+
+/* параллакс портрета внутри маски */
+.portrait-media img { translate: 0 var(--py, 0px); }
+.motion:not(.motion-reduce) .portrait-media img { scale: 1.1; }
+
+/* ---------- 5. Индикатор прогресса страницы ---------- */
+.scroll-progress { display: none; }
+.motion .scroll-progress {
+  display: block;
+  position: fixed; left: 0; right: 0; top: 0; z-index: 60;
+  height: 2px; pointer-events: none;
+}
+.scroll-progress span {
+  display: block; height: 100%;
+  background: var(--c-accent);
+  transform-origin: left;
+  transform: scaleX(var(--progress, 0));
+}
+
+/* ---------- 6. Микровзаимодействия ---------- */
+/* кнопки: заливка снизу при наведении, «магнит» пишет --mx/--my */
+.button { position: relative; overflow: hidden; isolation: isolate; translate: var(--mx, 0) var(--my, 0); }
+.motion .button:not(.button--solid)::before {
+  content: ""; position: absolute; inset: 0; z-index: -1;
+  background: var(--c-accent);
+  transform: scaleY(0); transform-origin: bottom;
+  transition: transform var(--m-base) var(--m-ease-out);
+}
+.motion .button:not(.button--solid):hover { background: transparent; }
+.motion .button:not(.button--solid):hover::before { transform: scaleY(1); }
+.motion .button,
+.motion .social-link { transition: color var(--m-fast) linear, background-color var(--m-base) var(--m-ease-out), border-color var(--m-fast) linear, translate var(--m-base) var(--m-ease-spring); }
+.social-link { translate: var(--mx, 0) var(--my, 0); }
+.motion .social-link svg { transition: transform var(--m-base) var(--m-ease-spring); }
+.motion .social-link:hover svg { transform: translateY(-2px) rotate(-8deg); }
+
+/* галерея: зум кадра и латунная линия над подписью */
+.motion .gallery-item figcaption { position: relative; }
+.motion .gallery-item figcaption::before {
+  content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 1px;
+  background: var(--c-accent); transform: scaleX(0); transform-origin: left;
+  transition: transform var(--m-slow) var(--m-ease-out);
+}
+.motion .gallery-item:hover figcaption::before { transform: scaleX(1); }
+@media (hover: hover) and (pointer: fine) {
+  .motion:not(.motion-reduce) .gallery-item figure:hover img { scale: 1.04; transition-duration: var(--m-xslow); transition-delay: 0ms; }
+}
+
+/* подтверждение формы: печать «опускается» на бумагу */
+.motion:not(.motion-reduce) .form-success:not([hidden]) .success-seal { animation: stamp var(--m-base) var(--m-ease-spring) both; }
+.motion:not(.motion-reduce) .form-success:not([hidden]) p { animation: rise var(--m-slow) var(--m-ease-out) both; }
+.motion:not(.motion-reduce) .form-success:not([hidden]) p:nth-of-type(2) { animation-delay: var(--m-stagger); }
+@keyframes stamp { from { opacity: 0; transform: scale(1.5) rotate(-10deg); } to { opacity: 1; transform: none; } }
+@keyframes rise { from { opacity: 0; transform: translateY(var(--m-shift)); } to { opacity: 1; transform: none; } }
+
+/* ---------- 7. Курсор (только мышь) ---------- */
+.cursor { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .motion:not(.motion-reduce) .cursor {
+    display: block;
+    position: fixed; left: 0; top: 0; z-index: 300;
+    pointer-events: none;
+    transform: translate3d(var(--cx, -100px), var(--cy, -100px), 0);
+  }
+  .cursor-ring {
+    display: block; width: 32px; height: 32px; margin: -16px 0 0 -16px;
+    border: 1px solid var(--c-accent); border-radius: 50%;
+    opacity: .7;
+    transition: scale var(--m-base) var(--m-ease-out), opacity var(--m-fast) linear, background-color var(--m-base) var(--m-ease-out);
+  }
+  .cursor.is-link .cursor-ring { scale: 1.7; background: rgba(184, 146, 90, .12); }
+  .cursor.is-hidden .cursor-ring { opacity: 0; }
+}
+
+/* ---------- 8. Атмосфера: статичное зерно ---------- */
+.motion body::after {
+  content: ""; position: fixed; inset: 0; z-index: 250; pointer-events: none;
+  opacity: .05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------- 9. Уменьшенное движение: только мягкое проявление ---------- */
+.motion-reduce [data-m="fade"],
+.motion-reduce [data-m="clip"] { transform: none; clip-path: none; opacity: 0; transition: opacity var(--m-base) linear; }
+.motion-reduce [data-m="clip"] img,
+.motion-reduce .portrait-media img { scale: 1; translate: none; }
+.motion-reduce [data-m="words"] .wi { transform: none; }
+.motion-reduce .eyebrow::after { transform: none; }
+.motion-reduce .is-in[data-m="fade"],
+.motion-reduce .is-in[data-m="clip"] { opacity: 1; }
+.motion-reduce .hero-watermark { translate: none; }
+.motion-reduce .scroll-progress span { transition: none; }
+
+/* ---------- 10. Мобильные: проще и легче ---------- */
+@media (max-width: 767px) {
+  .motion .portrait-media img { scale: 1; translate: none; }
+  .motion body::after { display: none; }
+}
+
+/* =========================================================
+   НАБОР 2 — эффекты по образцу, переложенные в латунную палитру.
+   Всё через те же токены; при reduce и без JS — статично.
+   ========================================================= */
+
+/* ---------- 11. Заставка: проценты и полоса загрузки ---------- */
+.intro-pc {
+  position: absolute; bottom: 15vh; left: 0; right: 0; text-align: center;
+  color: var(--c-accent); font: 600 .8125rem/1 var(--f-text); letter-spacing: .3em;
+}
+.intro-bar {
+  position: absolute; bottom: 12vh; left: 50%; width: min(240px, 50vw); height: 1px;
+  translate: -50% 0; background: rgba(184, 146, 90, .25); overflow: hidden;
+}
+.intro-bar i {
+  display: block; height: 100%; background: var(--c-accent);
+  transform: scaleX(0); transform-origin: left;
+  animation: intro-load 1.45s var(--m-ease-out) forwards;
+}
+@keyframes intro-load { to { transform: scaleX(1); } }
+
+/* ---------- 12. Имя по буквам и блик на фамилии ---------- */
+.motion:not(.motion-reduce) .hero .line-inner.is-split { transform: none; }
+.hero-title .ch { display: inline-block; white-space: pre; }
+.motion:not(.motion-reduce) .hero-title .ch {
+  transform: translateY(115%) rotate(8deg);
+  transition: transform var(--m-xslow) var(--m-ease-out);
+  transition-delay: calc(200ms + var(--c, 0) * 45ms);
+}
+.motion.intro-done .hero-title .ch { transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .motion.intro-done:not(.motion-reduce) .hero-title .ch:hover {
+    transform: translateY(-8px) skewX(-8deg);
+    transition-delay: 0ms; transition-duration: var(--m-base);
+  }
+}
+.motion:not(.motion-reduce) .hero-title em.line-inner {
+  background: linear-gradient(100deg, #8E6C3D 0%, #B8925A 30%, #F1DDB4 45%, #B8925A 60%, #8E6C3D 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text; background-clip: text;
+  color: transparent;
+  animation: shine 8s linear 2.5s infinite;
+}
+@keyframes shine { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+/* ---------- 13. Первый экран: частицы, сферы, свечение за курсором, индикатор ---------- */
+.hero-fx, .orb, .scroll-cue { display: none; }
+.motion:not(.motion-reduce) .hero-fx { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.motion:not(.motion-reduce) .orb {
+  display: block; position: absolute; border-radius: 50%; pointer-events: none;
+  filter: blur(90px); background: var(--c-accent);
+  animation: orb-float 14s ease-in-out infinite;
+  translate: 0 var(--oy, 0px);
+}
+.orb--1 { width: 40vw; height: 40vw; top: -16vw; right: -12vw; opacity: .14; }
+.orb--2 { width: 26vw; height: 26vw; bottom: -12vw; left: -8vw; opacity: .08; animation-delay: -6s !important; }
+@keyframes orb-float { 50% { transform: translate(4vw, 3vw) scale(1.12); } }
+
+.motion:not(.motion-reduce) .hero::before {
+  content: ""; position: absolute; inset: 0; z-index: 0; pointer-events: none;
+  background: radial-gradient(520px circle at var(--hx, 70%) var(--hy, 30%), rgba(184, 146, 90, .12), transparent 60%);
+}
+.hero-inner { z-index: 1; }
+
+.motion:not(.motion-reduce) .scroll-cue {
+  display: block; position: absolute; left: 50%; bottom: 24px; translate: -50% 0;
+  width: 1px; height: 54px; overflow: hidden; background: rgba(184, 146, 90, .25);
+}
+.scroll-cue::after {
+  content: ""; position: absolute; inset: 0; background: var(--c-accent);
+  animation: cue-drop 2s var(--m-ease-out) infinite;
+}
+@keyframes cue-drop { from { transform: translateY(-100%); } to { transform: translateY(100%); } }
+
+/* цифры первого экрана: подъём и латунь при наведении */
+.motion .fact dd { transition: color var(--m-base) var(--m-ease-out), transform var(--m-base) var(--m-ease-spring); }
+.motion .fact:hover dd { color: var(--c-accent); transform: translateY(-4px); }
+
+/* ---------- 14. Бегущая строка городов ---------- */
+.marquee {
+  position: relative; z-index: 2;
+  overflow: hidden; white-space: nowrap;
+  padding: 16px 0; margin: -8px 0 0;
+  background: var(--c-accent); color: var(--c-bg);
+  transform: rotate(-1.2deg) scale(1.03);
+}
+.marquee-track { display: inline-flex; }
+.marquee span {
+  display: inline-flex; align-items: center; gap: 40px; padding: 0 20px;
+  font: italic 500 clamp(1.5rem, 4vw, 2.25rem)/1 var(--f-display);
+}
+.marquee span::after { content: ""; width: 8px; height: 8px; background: currentColor; transform: rotate(45deg); }
+.motion:not(.motion-reduce) .marquee-track { animation: marquee 32s linear infinite; }
+.motion .marquee:hover .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-50%); } }
+
+/* ---------- 15. Шапка прячется при прокрутке вниз ---------- */
+.motion .site-header { transition: transform var(--m-slow) var(--m-ease-out), opacity var(--m-base) var(--m-ease-out), translate var(--m-base) var(--m-ease-out), background-color var(--m-base) linear; }
+.motion .site-header.is-hidden { translate: 0 -100%; }
+
+/* ---------- 16. Портрет: наклон, блик, кольца, печать ---------- */
+.portrait { position: relative; }
+.portrait-media { position: relative; }
+.portrait-ring, .portrait-seal { display: none; }
+@media (min-width: 768px) {
+  .portrait-ring {
+    display: block; position: absolute; inset: -14px; pointer-events: none;
+    border: 1px solid rgba(184, 146, 90, .35);
+  }
+  .portrait-ring--2 { inset: -28px; border-color: rgba(184, 146, 90, .15); }
+  .portrait .portrait-seal {
+    display: block; position: absolute; aspect-ratio: 1; object-fit: contain; z-index: 2; right: -36px; bottom: 56px;
+    width: 104px; height: 104px; pointer-events: none;
+    background: var(--c-bg); border-radius: 50%;
+  }
+  .motion:not(.motion-reduce) .portrait-ring { animation: ring-pulse 5s ease-in-out infinite; }
+  .motion:not(.motion-reduce) .portrait-ring--2 { animation-delay: -2.5s; }
+  .motion:not(.motion-reduce) .portrait-seal { animation: seal-spin 30s linear infinite; }
+}
+@keyframes ring-pulse { 50% { transform: scale(1.03); opacity: .5; } }
+@keyframes seal-spin { to { rotate: 360deg; } }
+
+.motion:not(.motion-reduce) .portrait { transform-style: preserve-3d; transition: transform 200ms ease-out; }
+.motion:not(.motion-reduce) .portrait-media::after {
+  content: ""; position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(115deg, transparent 35%, rgba(255, 240, 210, .22) 50%, transparent 65%);
+  transform: translateX(-120%);
+  animation: sweep 6s 3s infinite;
+}
+@keyframes sweep { 30%, 100% { transform: translateX(120%); } }
+
+/* ---------- 17. Абзац проявляется по словам при прокрутке ---------- */
+.motion:not(.motion-reduce) .about-text .lead .sw { opacity: .18; transition: opacity 600ms linear; }
+.motion:not(.motion-reduce) .about-text .lead .sw.on { opacity: 1; }
+
+/* ---------- 18. Галерея: наклон и подсветка под курсором ---------- */
+@media (hover: hover) and (pointer: fine) {
+  .motion:not(.motion-reduce) .gallery-item { transition: transform var(--m-base) var(--m-ease-out); }
+  .motion:not(.motion-reduce) .gallery-item figure::after {
+    content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none;
+    opacity: 0; transition: opacity var(--m-base) linear;
+    background: radial-gradient(360px circle at var(--gx, 50%) var(--gy, 50%), rgba(184, 146, 90, .22), transparent 60%);
+  }
+  .motion:not(.motion-reduce) .gallery-item:hover figure::after { opacity: 1; }
+}
+
+/* ---------- 19. Курсор: точка, подпись «Смотреть», волна по клику ---------- */
+.cursor-dot, .cursor-label { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .motion:not(.motion-reduce) .cursor-dot {
+    display: block; position: fixed; left: 0; top: 0; z-index: 301; pointer-events: none;
+    width: 6px; height: 6px; margin: -3px 0 0 -3px; border-radius: 50%;
+    background: var(--c-accent);
+    transform: translate3d(var(--dx, -100px), var(--dy, -100px), 0);
+  }
+  .motion:not(.motion-reduce) .cursor-label {
+    display: block; position: absolute; left: 0; top: 0; translate: -50% -50%;
+    font: 700 .5625rem/1 var(--f-text); letter-spacing: .12em; text-transform: uppercase; white-space: nowrap;
+    color: var(--c-bg); opacity: 0; transition: opacity var(--m-fast) linear;
+  }
+  .cursor.is-view .cursor-ring { scale: 2.8; background: var(--c-accent); opacity: 1; }
+  .cursor.is-view .cursor-label { opacity: 1; }
+}
+.ripple {
+  position: fixed; z-index: 299; pointer-events: none;
+  width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%;
+  border: 1px solid var(--c-accent);
+  animation: ripple .9s var(--m-ease-out) forwards;
+}
+@keyframes ripple { to { transform: scale(14); opacity: 0; } }
+
+/* ---------- 20. Кнопка: заливка «волной» снизу ---------- */
+.motion .button:not(.button--solid)::before {
+  transform: translateY(101%); border-radius: 50% 50% 0 0;
+  transition: transform var(--m-base) var(--m-ease-out), border-radius var(--m-base) var(--m-ease-out);
+}
+.motion .button:not(.button--solid):hover::before { transform: none; border-radius: 0; }
+
+/* ---------- 21. Зерно «дышит» (без вспышек) ---------- */
+.motion:not(.motion-reduce) body::after { inset: -50%; animation: grain 1s steps(6) infinite; }
+@keyframes grain {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); }
+}
+
+/* ---------- 22. Мобильные: без тяжёлого ---------- */
+@media (max-width: 767px) {
+  .motion .hero-fx, .motion .orb { display: none !important; }
+}
+
+/* повёрнутая бегущая строка и кольца не должны давать горизонтальную прокрутку */
+main { overflow-x: clip; }

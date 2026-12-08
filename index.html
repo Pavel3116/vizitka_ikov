@@ -1,0 +1,301 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Яков Хомяков — основатель сети клубов «Гранит» (учебный проект)</title>
+  <meta name="description" content="Сайт-визитка Якова Захаровича Хомякова, основателя сети закрытых бизнес-клубов «Гранит». Учебный проект: бренд и данные вымышлены.">
+  <meta name="theme-color" content="#12110F">
+  <link rel="icon" href="img/monogram.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Manrope:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/motion.css">
+  <script>
+    /* Слой анимации. Чтобы отключить всё движение, поставьте MOTION = false
+       (или добавьте ?motion=off к адресу). Без JS классы не ставятся и контент виден сразу. */
+    (function (d) {
+      var MOTION = true;
+      if (!MOTION || /[?&]motion=off/.test(location.search)) return;
+      var root = d.documentElement;
+      root.classList.add("motion");
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) root.classList.add("motion-reduce");
+      try { if (sessionStorage.getItem("intro-seen")) root.classList.add("motion-no-intro"); } catch (e) {}
+      /* Страховка: если motion.js не загрузился за 4 с, снимаем скрывающие классы */
+      setTimeout(function () { if (!window.__motionReady) root.classList.remove("motion"); }, 4000);
+    })(document);
+  </script>
+</head>
+<body>
+  <div class="intro" aria-hidden="true">
+    <svg class="intro-seal" viewBox="0 0 120 120" width="120" height="120" focusable="false">
+      <g fill="none" stroke="#B8925A" stroke-linecap="square">
+        <circle class="seal-ring" cx="60" cy="60" r="58.5" stroke-width="1.5" pathLength="1"/>
+        <circle class="seal-ring seal-ring--inner" cx="60" cy="60" r="50" stroke-width=".75" pathLength="1"/>
+        <path class="seal-letter" pathLength="1" stroke-width="3" d="M33 39 L57 81 M57 39 L33 81"/>
+        <path class="seal-letter seal-letter--2" pathLength="1" stroke-width="3" d="M88 39 V81 M88 39 H77 a10.5 10.5 0 0 0 0 21 H88 M78 60 L65 81"/>
+      </g>
+    </svg>
+    <div class="intro-pc">0%</div>
+    <div class="intro-bar"><i></i></div>
+  </div>
+  <div class="scroll-progress" aria-hidden="true"><span></span></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-ring"></span><span class="cursor-label">Смотреть</span></div>
+  <div class="cursor-dot" aria-hidden="true"></div>
+
+  <a class="skip-link" href="#about">Перейти к содержанию</a>
+
+  <p class="study-note" role="note">Учебный проект ГУАП. Бренд «Гранит» и данные о сети клубов вымышлены.</p>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a class="brand" href="#home" aria-label="Яков Хомяков, на главную">
+        <img class="brand-mark" src="img/monogram.svg" width="44" height="44" alt="">
+        <span class="brand-name">Хомяков</span>
+      </a>
+
+      <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+        <span class="nav-toggle-line" aria-hidden="true"></span>
+        <span class="nav-toggle-line" aria-hidden="true"></span>
+        <span class="visually-hidden">Открыть меню</span>
+      </button>
+
+      <nav class="site-nav" id="site-nav" aria-label="Основная навигация">
+        <ul class="nav-list">
+          <li><a class="nav-link" href="#home"><span class="nav-num" aria-hidden="true">I</span>Главная</a></li>
+          <li><a class="nav-link" href="#about"><span class="nav-num" aria-hidden="true">II</span>Обо мне</a></li>
+          <li><a class="nav-link" href="#clubs"><span class="nav-num" aria-hidden="true">III</span>Сеть клубов</a></li>
+          <li><a class="nav-link" href="#contacts"><span class="nav-num" aria-hidden="true">IV</span>Контакты</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <!-- I. Главная -->
+    <section class="hero" id="home" aria-labelledby="hero-title">
+      <canvas class="hero-fx" aria-hidden="true"></canvas>
+      <span class="orb orb--1" aria-hidden="true"></span>
+      <span class="orb orb--2" aria-hidden="true"></span>
+      <img class="hero-watermark" src="img/monogram.svg" alt="" aria-hidden="true">
+      <div class="container hero-inner">
+        <p class="eyebrow"><span class="eyebrow-num">I</span>Основатель и владелец</p>
+        <h1 class="hero-title" id="hero-title" aria-label="Яков Захарович Хомяков">
+          <span class="line"><span class="line-inner">Яков Захарович</span></span>
+          <span class="line"><em class="line-inner">Хомяков</em></span>
+        </h1>
+        <p class="hero-lead">
+          Шестнадцать лет строю места, куда приходят договариваться, а не показываться.
+          Сеть закрытых бизнес-клубов «Гранит»: шесть адресов в четырёх городах.
+        </p>
+        <dl class="hero-facts">
+          <div class="fact"><dt>Год основания</dt><dd data-count="2009" data-from="1990">2009</dd></div>
+          <div class="fact"><dt>Клубов</dt><dd data-count="6">6</dd></div>
+          <div class="fact"><dt>Городов</dt><dd data-count="4">4</dd></div>
+        </dl>
+        <a class="button" href="#contacts">Написать лично</a>
+      </div>
+      <span class="scroll-cue" aria-hidden="true"></span>
+    </section>
+
+    <div class="marquee" aria-hidden="true">
+      <div class="marquee-track">
+        <span>Санкт-Петербург</span><span>Москва</span><span>Казань</span><span>Нижний Новгород</span><span>Ленинградская область</span><span>Гранит</span>
+        <span>Санкт-Петербург</span><span>Москва</span><span>Казань</span><span>Нижний Новгород</span><span>Ленинградская область</span><span>Гранит</span>
+      </div>
+    </div>
+
+    <!-- II. Обо мне -->
+    <section class="section about" id="about" aria-labelledby="about-title">
+      <div class="container about-grid">
+        <div class="about-head">
+          <p class="eyebrow"><span class="eyebrow-num">II</span>Обо мне</p>
+          <h2 class="section-title" id="about-title">Тишина — <em>самая дорогая</em> услуга</h2>
+        </div>
+
+        <figure class="portrait">
+          <span class="portrait-ring" aria-hidden="true"></span>
+          <span class="portrait-ring portrait-ring--2" aria-hidden="true"></span>
+          <img class="portrait-seal" src="img/monogram.svg" width="104" height="104" alt="" aria-hidden="true">
+          <div class="portrait-media">
+            <img src="img/owner-640.jpg"
+                 srcset="img/owner-480.jpg 480w, img/owner-640.jpg 640w"
+                 sizes="(min-width: 1280px) 460px, (min-width: 768px) 38vw, calc(100vw - 40px)"
+                 width="640" height="800" loading="lazy" decoding="async"
+                 alt="Яков Захарович Хомяков на набережной реки на закате">
+          </div>
+        </figure>
+
+        <div class="about-text">
+          <p class="lead">
+            Первый клуб я открыл в 2009 году в Петербурге, в бывшей типографии на Васильевском острове.
+            Тогда мне нужно было одно место, где можно спокойно поговорить с партнёром без официантов
+            за спиной и музыки, которую нельзя выключить. Оказалось, такое место нужно не только мне.
+          </p>
+          <p>
+            «Гранит» вырос из этой простой мысли. Мы не продаём статус и не устраиваем вечеринок.
+            У нас продуманная акустика, кабинеты на двоих и на двенадцать человек, библиотека, кухня
+            без меню на сорок страниц и администраторы, которые помнят, что вы пьёте кофе без сахара.
+            Членство только по рекомендации двух действующих участников, и я лично читаю каждую заявку.
+          </p>
+          <p>
+            Я по-прежнему считаю, что хороший клуб похож на хорошо сшитый пиджак: его не замечаешь,
+            пока он сидит правильно. Поэтому мы медленно открываем новые адреса, по одному в два-три года,
+            и каждый проектируем под город, а не копируем предыдущий.
+          </p>
+          <ol class="timeline" aria-label="Этапы развития сети">
+            <li><span class="timeline-year">2009</span>Первый клуб, Санкт-Петербург</li>
+            <li><span class="timeline-year">2014</span>Москва, Патриаршие пруды</li>
+            <li><span class="timeline-year">2019</span>Казань и Нижний Новгород</li>
+            <li><span class="timeline-year">2024</span>Шестой клуб, загородный, Ленинградская область</li>
+          </ol>
+        </div>
+      </div>
+    </section>
+
+    <!-- III. Сеть клубов -->
+    <section class="section clubs" id="clubs" aria-labelledby="clubs-title">
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow"><span class="eyebrow-num">III</span>Сеть клубов</p>
+          <h2 class="section-title" id="clubs-title">Шесть адресов, <em>один почерк</em></h2>
+          <p class="section-intro">
+            Камень, латунь, дуб и мягкий свет. Каждый клуб отличается планировкой и характером,
+            но участник узнаёт «Гранит» с порога.
+          </p>
+        </div>
+
+        <ul class="gallery" aria-label="Галерея интерьеров">
+          <li class="gallery-item gallery-item--wide">
+            <figure>
+              <img src="img/gallery-1.svg" width="1200" height="800" loading="lazy"
+                   alt="Иллюстрация: главный зал клуба с арками и камином">
+              <figcaption><span>Санкт-Петербург</span> Главный зал</figcaption>
+            </figure>
+          </li>
+          <li class="gallery-item">
+            <figure>
+              <img src="img/gallery-2.svg" width="800" height="800" loading="lazy"
+                   alt="Иллюстрация: библиотека с высокими стеллажами и лестницей">
+              <figcaption><span>Москва</span> Библиотека</figcaption>
+            </figure>
+          </li>
+          <li class="gallery-item">
+            <figure>
+              <img src="img/gallery-3.svg" width="800" height="800" loading="lazy"
+                   alt="Иллюстрация: кабинет для переговоров на двенадцать мест">
+              <figcaption><span>Казань</span> Переговорная</figcaption>
+            </figure>
+          </li>
+          <li class="gallery-item">
+            <figure>
+              <img src="img/gallery-4.svg" width="800" height="800" loading="lazy"
+                   alt="Иллюстрация: барная стойка из тёмного камня">
+              <figcaption><span>Нижний Новгород</span> Бар</figcaption>
+            </figure>
+          </li>
+          <li class="gallery-item">
+            <figure>
+              <img src="img/gallery-5.svg" width="800" height="800" loading="lazy"
+                   alt="Иллюстрация: терраса загородного клуба с видом на сосны">
+              <figcaption><span>Ленинградская область</span> Терраса</figcaption>
+            </figure>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- IV. Контакты -->
+    <section class="section contacts" id="contacts" aria-labelledby="contacts-title">
+      <div class="container contacts-grid">
+        <div class="contacts-head">
+          <p class="eyebrow"><span class="eyebrow-num">IV</span>Контакты</p>
+          <h2 class="section-title" id="contacts-title">Напишите <em>лично</em></h2>
+          <p class="section-intro">
+            Письма читаю сам, отвечаю в течение трёх рабочих дней. Для вопросов о членстве
+            укажите, кто из участников вас рекомендует.
+          </p>
+        </div>
+
+        <div class="form-wrap">
+          <form class="contact-form" id="contact-form" action="#" method="post" novalidate>
+            <div class="field">
+              <label for="name">Имя</label>
+              <input id="name" name="name" type="text" autocomplete="name"
+                     required minlength="2" maxlength="60" aria-describedby="name-error">
+              <p class="field-error" id="name-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" autocomplete="email" inputmode="email"
+                     required maxlength="120" aria-describedby="email-error">
+              <p class="field-error" id="email-error" aria-live="polite"></p>
+            </div>
+            <div class="field">
+              <label for="message">Сообщение</label>
+              <textarea id="message" name="message" rows="5"
+                        required minlength="10" maxlength="2000" aria-describedby="message-error"></textarea>
+              <p class="field-error" id="message-error" aria-live="polite"></p>
+            </div>
+            <button class="button button--solid" type="submit">Отправить</button>
+            <p class="form-note">Учебная форма: письмо никуда не отправляется, данные не сохраняются.</p>
+          </form>
+
+          <div class="form-success" id="form-success" role="status" tabindex="-1" hidden>
+            <img class="success-seal" src="img/monogram.svg" width="96" height="96" alt="">
+            <p class="success-title">Спасибо, <span id="success-name"></span>.</p>
+            <p>Письмо принято. Это учебная форма, поэтому на самом деле оно никуда не ушло.</p>
+            <button class="link-button" type="button" id="form-reset">Написать ещё одно</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="img/monogram.svg" width="56" height="56" alt="Монограмма ХЯ">
+        <p>Яков Захарович Хомяков<br><span>Владелец сети клубов «Гранит»</span></p>
+      </div>
+
+      <ul class="footer-contacts">
+        <li><a href="tel:+79113800486">+7 (911) 380-04-86</a></li>
+        <!-- [УТОЧНИТЬ] заменить на реальный email -->
+        <li><a href="mailto:email@example.com">email@example.com</a></li>
+      </ul>
+
+      <ul class="social" aria-label="Соцсети">
+        <li>
+          <a class="social-link" href="https://t.me/Zamdik" target="_blank" rel="noopener" aria-label="Telegram: @Zamdik">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M21 4 3 11.2l5.6 2.1L19 7l-8 8 .2 5 3-3.6 4.6 3.6Z"/>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <!-- [УТОЧНИТЬ] заменить на ссылку на страницу ВКонтакте -->
+          <a class="social-link" href="https://vk.com/" target="_blank" rel="noopener" aria-label="ВКонтакте (ссылка уточняется)">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path fill="currentColor" d="M12.8 18.2C6.3 18.2 2.6 13.7 2.4 6.3h3.3c.1 5.4 2.5 7.7 4.4 8.2V6.3h3.1v4.7c1.9-.2 3.8-2.3 4.5-4.7h3.1c-.5 2.9-2.7 5-4.2 5.9 1.5.7 4 2.6 4.9 6h-3.4c-.7-2.3-2.6-4-4.9-4.3v4.3h-.4Z"/>
+            </svg>
+          </a>
+        </li>
+        <li>
+          <a class="social-link" href="tel:+79113800486" aria-label="Позвонить: +7 911 380-04-86">
+            <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">
+              <path fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round" d="M5 3.5h3.2l1.6 4.2-2 1.3a11 11 0 0 0 7.2 7.2l1.3-2 4.2 1.6V19a1.5 1.5 0 0 1-1.6 1.5A16.5 16.5 0 0 1 3.5 5.1 1.5 1.5 0 0 1 5 3.5Z"/>
+            </svg>
+          </a>
+        </li>
+      </ul>
+
+      <p class="copyright">© <span id="year-created">2026</span> Я. З. Хомяков. Учебный проект ГУАП, бренд и данные вымышлены.</p>
+    </div>
+  </footer>
+
+  <script src="js/main.js" defer></script>
+  <script src="js/motion.js" defer></script>
+</body>
+</html>
